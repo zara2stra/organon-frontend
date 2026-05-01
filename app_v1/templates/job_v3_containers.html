@@ -1,0 +1,43 @@
+<div class="show" id="containers">
+    {% for block in zeus['containers'] | batch(2) %}
+    <div class="row" style="margin-bottom: 30px;">
+        {% for container in block %}
+        <div class="col-5">
+        <div class="card">
+            <div class="card-header">
+                <h5>{{container['name']}} (ID: {{container['id']}})</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td style="width: 40%;">Replication Factor:</td>
+                        <td>{{container['rf']}}</td>
+                    </tr>     
+                    <tr>
+                        <td>AES:</td>
+                        <td>{{container['aes']}}</td>
+                    </tr>       
+                    <tr>
+                        <td>Cache Deduplication:</td>
+                        <td>{{container['dedupe_cache']}}</td>
+                    </tr>
+                    <tr>
+                        <td>Capacity Deduplication:</td>
+                        <td>{{container['dedupe_content']}}</td>
+                    </tr>
+                    <tr>
+                        <td>Compression:</td>
+                        <td>{{container['compression']}}</td>
+                    </tr>
+                    <tr>
+                        <td>Erasure Coding:</td>
+                        <td>{{container['erasure_coding']}}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>

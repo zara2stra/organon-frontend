@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserVM",
+  "type": "parser",
+  "schema_version": 1,
+  "enabled": true,
+  "file_patterns": "*ncli-vm-ls.json",
+  "file_type": "ncli-vm-ls"
+}

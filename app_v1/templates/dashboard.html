@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+      <nav class="col-md-1   d-none d-md-block bg-light sidebar">
+        <div class="sidebar-sticky">
+          
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <a class="nav-link" href="#">Overview</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link disabled" href="#">Parser log</a>
+            </li>
+          </ul>
+
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>vDisk centric</span>
+          </h6>
+          <ul class="nav flex-column mb-2">
+            <li class="nav-item">
+              <a class="nav-link active" href="" target="_blank">Stargate</a>
+            </li>
+          </ul>
+
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>VM centric</span>
+          </h6>
+          <ul class="nav flex-column mb-2">
+            <li class="nav-item">
+              <a class="nav-link disabled" href="#">Stargate</a>
+            </li>
+          </ul>
+
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>CVM centric</span>
+          </h6>
+          <ul class="nav flex-column mb-2">
+            <li class="nav-item">
+              <a class="nav-link disabled" href="#">Stargate</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link disabled" href="#">Disks</a>
+            </li>
+             <li class="nav-item">
+                <a class="nav-link disabled" href="#">TOP</a>
+              </li>
+          </ul>
+
+        </div>
+      </nav>
+
+      <main role="main" class="col-md-9 ml-sm-auto col-lg-10 pt-3 px-4">
+        <div class="h-100">
+          <h2>Dashboard name</h2>
+          <div class="embed-responsive embed-responsive-21by9">
+              <iframe class="embed-responsive-item test" src="http://organon-front-03.emea.nutanix.com:3000/d/HH9HXBXZz/stargate?orgId=1&from=1603378816000&to=1603382367000&var-cluster=00058de6-0224-6f1d-0000-000000028984&kiosk=tv" allowfullscreen></iframe>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% block styles %}
+<link rel="stylesheet" href="{{url_for('.static', filename='dashboard_iframe.css')}}">
+{% endblock %}
+
+{% block page %}
+
+<div class="iframe-container embed-responsive embed-responsive-custom">
+  <iframe id="{{dashboard_name}}Frame" class="frameContent" src="/grafana/d/{{dashboard_id}}/{{dashboard_name}}?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}"></iframe> 
+</div>
+  
+{% endblock %}
+
+{% block scripts %}
+<script src="static/dynamic_tab.js"></script>
+<script>
+(function() {
+  var frame = document.getElementById("{{dashboard_name}}Frame");
+  if (!frame) return;
+
+  function hideGrafanaChrome() {
+    try {
+      var doc = frame.contentDocument || frame.contentWindow.document;
+      if (!doc || !doc.body) return;
+
+      var toolbar = doc.querySelector("[data-testid=\"data-testid Nav toolbar\"]");
+      if (toolbar) {
+        var parent = toolbar.parentElement;
+        if (parent) parent.style.display = "none";
+        toolbar.style.display = "none";
+      }
+
+      var dashNav = doc.querySelector("header[data-testid*=\"Dashboard navigation\"]");
+      if (!dashNav) dashNav = doc.querySelector("[data-testid=\"data-testid Dashboard navigation\"]");
+      if (dashNav) dashNav.style.display = "none";
+
+      var megaMenu = doc.querySelector("[data-testid=\"data-testid navigation mega-menu\"]");
+      if (megaMenu) megaMenu.style.display = "none";
+
+      var main = doc.querySelector("main");
+      if (main) main.style.marginTop = "0";
+
+      return !!toolbar;
+    } catch(e) { return false; }
+  }
+
+  frame.addEventListener("load", function() {
+    var attempts = 0;
+    var interval = setInterval(function() {
+      if (hideGrafanaChrome() || attempts > 50) clearInterval(interval);
+      attempts++;
+    }, 200);
+  });
+})();
+</script>
+
+{% endblock %}

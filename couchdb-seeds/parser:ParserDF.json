@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserDF",
+  "schema_version": 1,
+  "type": "parser",
+  "enabled": true,
+  "file_patterns": "*_df.txt",
+  "file_type": "df"
+}

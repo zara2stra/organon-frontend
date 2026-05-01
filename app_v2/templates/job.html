@@ -1,0 +1,27 @@
+{% extends 'template.html' %}
+
+{% block page %}
+
+<input type="hidden" id="seriesStart" name="seriesStart" value="{{job['series_start']}}">
+<input type="hidden" id="seriesEnd" name="seriesEnd" value="{{job['series_end']}}">
+<input type="hidden" id="jobId" name="jobId" value="{{job['_id']}}">
+
+<p><span class="badge badge-dark">{{job['cluster_name']}} ({{job['cluster_id']}})</span></p>
+
+<ul class="nav nav-tabs navbar-dark" role="tablist" id="myTab">
+  <li class="nav-item">
+    <a class="nav-link active" id="configTab" data-toggle="tab" href="#configContent">Configuration</a>
+  </li>
+
+</ul>
+
+<div id="tabContent" class="tab-content">
+  <div class="tab-pane fade active show" id="configContent">
+
+    {% include 'job_config.html' %}
+    
+  </div>
+
+</div>
+
+{% endblock %}

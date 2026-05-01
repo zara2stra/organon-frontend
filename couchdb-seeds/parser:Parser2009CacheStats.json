@@ -1,0 +1,98 @@
+{
+  "_id": "parser:Parser2009CacheStats",
+  "schema_version": 1,
+  "enabled": true,
+  "type": "parser",
+  "database": "2009-cache-stats",
+  "file_patterns": "*2009-cache-stats.html",
+  "file_type": "2009-cache-stats",
+  "sections": {
+    "Stargate TCMalloc Memory Statistics": {
+      "orient": "dict",
+      "header": 0,
+      "index_col": null
+    },
+    "Content Cache Memory Statistics (MB)": {
+      "orient": "dict",
+      "header": 0,
+      "index_col": null
+    },
+    "Hit Rates": {
+      "orient": "index",
+      "header": 0,
+      "index_col": 0,
+      "remove_strings": " - Hit Percentage"
+    },
+    "Cache Deduplication Stats": {
+      "orient": "dict",
+      "header": 0,
+      "index_col": 0,
+      "remove_strings": "value - "
+    },
+    "Size Utilization": {
+      "orient": "dict",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": 0,
+      "remove_strings": "Metadata Types - "
+    },
+    "In-Memory Count Utilization": {
+      "orient": "dict",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": 0,
+      "remove_strings": "Metadata Types - "
+    },
+    ">Usage": {
+      "orient": "dict",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": [
+        0,
+        1
+      ],
+      "remove_strings": "Metadata Types - ",
+      "name": "Usage"
+    },
+    "Operations (percentage)": {
+      "orient": "index",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": 0,
+      "remove_strings": "Metadata Types - "
+    },
+    "Operations (Absolute)": {
+      "orient": "dict",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": 0,
+      "remove_strings": [
+        "Metadata Types - "
+      ]
+    },
+    "Adaptive Counters": {
+      "orient": "dict",
+      "header": [
+        0,
+        1
+      ],
+      "index_col": 0
+    },
+    "Dynamic Transfers": {
+      "orient": "dict",
+      "header": 1,
+      "index_col": 0,
+      "remove_strings": []
+    }
+  }
+}

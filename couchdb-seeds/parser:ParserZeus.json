@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserZeus",
+  "schema_version": 1,
+  "type": "parser",
+  "enabled": true,
+  "file_patterns": "*zeus-config.txt",
+  "file_type": "zeus-config"
+}

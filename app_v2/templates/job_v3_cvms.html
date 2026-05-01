@@ -1,0 +1,54 @@
+{% for block in zeus['nodes'].values() | batch(2) %}
+<div class="row" style="margin-bottom: 30px;">
+    {% for node in block %}
+    <div class="col-5">
+    <div class="card">
+        <div class="card-header">
+            <h5>CVM: {{node['ip']}} (ID: {{node['id']}})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <tr>
+                    <td style="width: 20%;">Host IP:</td>
+                    <td>{{node['host']}}</td>
+                </tr>            
+                <tr>
+                    <td>Model:</td>
+                    <td>{{node['model']}}</td>
+                </tr>
+                <tr>
+                    <td>Memory:</td>
+                    <td>{{node['memory']}}GB</td>
+                </tr>
+	    </table>
+
+            {% for tier in node['disk_list'] %}
+	    <p>
+	      <a class="btn btn-outline-dark" data-toggle="collapse" href="#CVM{{node['id']}}-{{tier}}-collapse" role="button" aria-expanded="false" aria-controls="CVM{{node['id']}}-{{tier}}-collapse">
+		{{tier}}, {{node['disk_list'][tier] | length}} disks, {{'%0.2f' % node['tiers_totals'][tier]}} TB
+	      </a>
+	    </p>
+	    <div class="collapse" id="CVM{{node['id']}}-{{tier}}-collapse">
+	      <div class="card card-body">
+		<table class="table table-sm">
+		  {% for disk in node['disk_list'][tier] %}
+		  <tr>
+		    <td>
+		      <p>Serial: {{disk['disk_serial_id']}}</p>
+		      <p>Size: {{'%0.2f' % disk['disk_size_tb']}} TB</p>
+		      <p>Mount path: {{disk['disk_mount_path']}}</p>
+		    </td>
+		  </tr>
+		  {% endfor %}
+		</table>
+	      </div>
+	    </div>
+	    {% endfor %}
+
+
+        </div>
+    </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}

@@ -1,0 +1,25 @@
+<div>
+    <span>Open cluster in <a target="_blank" href="https://sreassist.insights.nutanix.com/page_containers/cc216921-b71a-4bb1-9f44-509182bac188/data_collector/de051807-068c-4ba1-af91-b287642a3163?globalFilters=eyJ0aW1lUmFuZ2UiOlsxNTQwOTUwMTM4LDE1NDEwMzY1MzhdLCJyZWxhdGl2ZVRpbWUiOi0xNDQwMH0%3D&link=true&casenumber&source_cluster_uuid={{ zeus['cluster_uuid'] }}">SRE assist</a></span>
+    <br/><br/>
+</div>
+<div class="row" style="margin-bottom: 30px;">
+    {% for title, data in zeus['cluster'].items() %}
+    <div class="col-5">
+    <div class="card">
+        <div class="card-header">
+            <h5>{{title}}</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm">
+                {% for sub_title, sub_data in data.items() %}
+                <tr>
+                    <td style="width: 30%;">{{sub_title}}:</td>
+                    <td>{{sub_data}}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    </div>
+    {% endfor %}
+</div>

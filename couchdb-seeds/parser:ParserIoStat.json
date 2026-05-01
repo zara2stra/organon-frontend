@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserIoStat",
+  "schema_version": 1,
+  "enabled": true,
+  "type": "parser",
+  "file_patterns": "*_iostat.txt",
+  "file_type": "iostat"
+}

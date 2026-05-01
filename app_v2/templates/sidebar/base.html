@@ -1,0 +1,22 @@
+{% if not error is defined %}
+<nav class="col-md-2 d-none d-md-block bg-light sidebar h-100">
+    <div class="sidebar-sticky">
+      <hr />
+      <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/upload">Upload</a>
+      </li>
+      </ul>
+      <hr />
+          {% include "sidebar/" ~ request.url_rule.endpoint.split(".")[0] + ".html" ignore missing %}
+      <footer class="footer w-100" style="position: absolute; bottom: 0;">
+        <div class="container">
+          <span class="text-muted" ><a class="text-center" href="slack://channel?team=T0252CLM8&id=C01E4JY0P2P">Slack: #organon</a></span>
+        </div>
+      </footer>
+    </div>
+  </nav>
+{% endif %}

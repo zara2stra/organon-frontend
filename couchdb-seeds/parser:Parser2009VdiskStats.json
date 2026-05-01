@@ -1,0 +1,19 @@
+{
+  "_id": "parser:Parser2009VdiskStats",
+  "schema_version": 1,
+  "type": "parser",
+  "enabled": true,
+  "file_patterns": "*vdisk-stats.html",
+  "sections": [
+    "Ops and Randomness",
+    "Frontend Read Latency",
+    "Frontend Write Latency",
+    "Read Size Distribution",
+    "Write Size Distribution",
+    "Cache Statistics",
+    "Read Source",
+    "Write Destination",
+    "Oplog Drain Destination"
+  ],
+  "file_type": "2009-vdisk-stats"
+}

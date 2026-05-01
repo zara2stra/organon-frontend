@@ -1,0 +1,152 @@
+{% extends 'template.html' %}
+
+{% block page %}
+<div class="container-fluid h-100">
+    <div class="row justify-content-center h-100">
+        <div class="h-100 w-100 d-flex flex-column">
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="cvmChooser" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        CVM
+                        </button>
+                        <div class="dropdown-menu" style="max-height:400px; overflow:auto;" aria-labelledby="dropdownMenuButton">
+                        {% for cvm in cvms %}
+                        <a class="dropdown-item" onclick="cvmChange('{{ cvm }}')">{{ cvm }}</a>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-1">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="fileTypeChooser" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        File Type
+                        </button>
+                        <div class="dropdown-menu" style="max-height:400px; overflow:auto;" aria-labelledby="dropdownMenuButton">
+                        {% for type in file_types %}
+                        <a class="dropdown-item" onclick="typeChange('{{ type }}')">{{ type }}</a>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                    <input style="width: 100%;" type="range" class="form-range" min="0" max="0" step="1" id="timeslider" value=0 onchange="timeChange()">
+                    <div class="col-sm-1">
+                        <a onclick="prev()" href="#">Previous </a>
+                    </div>
+                    <div class="col-sm-1">
+                        <a onclick="next()" href="#">Next </a> 
+                    </div>
+                    <div class="col-sm-2">
+                        <p id="time"></p>
+                    </div>
+                    <div class="col-sm-2">
+                        <p id="iter"></p>
+                    </div>
+            </div>
+
+            <div class="row flex-grow-1 " id="rowframe">
+                <iframe class="flex-grow-1" name="frame" id="frame" style="border: 0px; padding:0; margin:0;"></iframe>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<form id="frameform" target="frame" method="post" action="/api/file_fetch" >
+    <input id="filename" type="hidden" name="file" value=""/>
+</form>
+
+{% endblock %}
+
+{% block styles %}
+    {{super()}}
+
+{% endblock %}
+
+{% block scripts %}
+{{super()}}
+<script>
+
+    var cvm = ""
+    var type = ""
+    var file_list = {}
+    var time_range = 0
+    var scroll_pos = 0
+
+    var myIframe = document.getElementById('frame');
+
+    myIframe.onload = function() {
+        $('#frame').contents().scrollTop(scroll_pos);
+        console.log(scroll_pos)
+        // document.getElementById('framerow').height = parseInt(height) + 60;
+        // document.getElementById('frame').height = parseInt(height) + 60;
+    }
+
+    function next() {
+        var range = +document.getElementById('timeslider').value;
+        if (range != time_range ) {
+            range = range + 1;
+            document.getElementById('timeslider').value = range
+            timeChange();
+        }
+    }
+
+    function prev() {
+        var range = +document.getElementById('timeslider').value;
+        if (range != 0) {
+            range = range - 1;
+            document.getElementById('timeslider').value = range
+            timeChange();
+        }
+    }
+
+    function timeChange() {
+        var range = document.getElementById('timeslider').value;
+        if (Object.keys(file_list).length > 0) {
+            var time = Object.keys(file_list)[range].split("T")[1];
+            document.getElementById("time").innerText = "Time: " + time
+            document.getElementById("iter").innerText = "Sample: " + range
+            document.getElementById("filename").value=file_list[Object.keys(file_list)[range]]
+
+            // Save scroll position
+            scroll_pos = $('#frame').contents().scrollTop();
+
+            document.getElementById('frameform').submit();
+        }
+    }
+
+    function cvmChange(cvm_ip) {
+        document.getElementById("cvmChooser").innerText = cvm_ip;
+        cvm = cvm_ip;
+        jQuery.post( "/api/file_list", {
+            "job": "{{ job['_id'] }}", 
+            "file_type": type,
+            "cvm": cvm
+            },
+            updateFileList
+        );
+    }
+
+    function typeChange(file_type) {
+        var range = document.getElementById('timeslider').value;
+        type = file_type;
+        document.getElementById("fileTypeChooser").innerText = type;
+        jQuery.post( "/api/file_list", {
+            "job": "{{ job['_id'] }}", 
+            "file_type": type,
+            "cvm": cvm
+            },
+            updateFileList
+        );
+    }
+    function updateFileList(data, status){
+        file_list = data;
+        time_range = Object.keys(file_list).length - 1;
+        document.getElementById("timeslider").max = time_range;
+        timeChange();
+    }
+
+</script>
+{% endblock %}

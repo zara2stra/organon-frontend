@@ -1,0 +1,26 @@
+{% extends 'template.html' %}
+
+{% block page %}
+
+    <div class="row justify-content-md-center h-100">
+      <div class="col-5 align-items-center my-auto">
+          <div class=card>
+            <div class="card-header">
+                <h4 class="card-title">Re-run job?</h4>
+            </div>
+            <div class="card-body">
+            <div class="card-text">
+                <p>Are you sure that you want to re-run this job?</p>
+                <p>Re-running a job will not fix any issues with the job, but will allow new features to be added to the collection.</p>
+                <p>Are you sure you want to continue?</p>
+                <br />
+                <button onclick="location.href='/job/rerun?job={{job["_id"]}}&force=true';" type="button" class="btn btn-secondary btn-lg btn-block">Re-run job</button>
+            </div>
+            </div>
+          </div>
+            
+
+      </div>
+    </div>
+
+{% endblock %}

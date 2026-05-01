@@ -1,0 +1,26 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+  {% for folder in dashboards %}
+
+      <div class="list-group">
+        <div class="list-group-item list-group-item-action flex-column align-items-start list-group-item-secondary">
+          <div class="d-flex w-100 justify-content-between">
+            <h6 class="mb-1">{{folder}}</h6>
+          </div>
+        </div>
+
+        {% for dash in dashboards[folder]%}
+        <a href="{{dash['url']}}?from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}" target="_blank" class="list-group-item list-group-item-action flex-column align-items-start">
+          <div class="d-flex w-100 justify-content-between">
+            <h6 class="mb-1">{{dash["name"]}}</h6>
+          </div>
+        </a>
+        {% endfor %}
+
+      </div>
+
+      <br />
+      <br />
+  {% endfor %}
+{% endblock %}

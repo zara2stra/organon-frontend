@@ -1,0 +1,5 @@
+{
+  "_id": "influxdb:global",
+  "type": "influxdb",
+  "default_server": "https://organon-front-01.emea.nutanix.com:8086"
+}

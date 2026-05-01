@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserVG",
+  "type": "parser",
+  "schema_version": 1,
+  "enabled": true,
+  "file_patterns": "*acli_vg.get.json",
+  "file_type": "acli_vg.get"
+}

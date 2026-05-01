@@ -1,0 +1,194 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+
+<!-- Cluster section -->
+<div>
+    <button class="btn" type="button" data-toggle="collapse" data-target="#cluster" aria-expanded="true" aria-controls="cluster">
+        <h1>Cluster overview</h1>
+    </button>
+    
+    <div class="show" id="cluster">
+        <div>
+            <span>Open cluster in <a target="_blank" href="https://sreassist.insights.nutanix.com/page_containers/cc216921-b71a-4bb1-9f44-509182bac188/data_collector/de051807-068c-4ba1-af91-b287642a3163?globalFilters=eyJ0aW1lUmFuZ2UiOlsxNTQwOTUwMTM4LDE1NDEwMzY1MzhdLCJyZWxhdGl2ZVRpbWUiOi0xNDQwMH0%3D&link=true&casenumber&source_cluster_uuid={{ zeus['cluster_uuid'] }}">SRE assist</a></span>
+            <br/><br/>
+        </div>
+        <div class="row" style="margin-bottom: 30px;">
+            {% for title, data in zeus['cluster'].items() %}
+            <div class="col-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5>{{title}}</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        {% for sub_title, sub_data in data.items() %}
+                        <tr>
+                            <td style="width: 30%;">{{sub_title}}:</td>
+                            <td>{{sub_data}}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<!-- CVM section -->
+<div>
+    <button class="btn" type="button" data-toggle="collapse" data-target="#cvms" aria-expanded="true" aria-controls="cvms">
+        <h1>Controller VMs</h1>
+    </button>
+    
+    <div class="show" id="cvms">
+        {% for block in zeus['nodes'].values() | batch(2) %}
+        <div class="row" style="margin-bottom: 30px;">
+            {% for node in block %}
+            <div class="col-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>CVM: {{node['ip']}} (ID: {{node['id']}})</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td style="width: 20%;">Host IP:</td>
+                            <td>{{node['host']}}</td>
+                        </tr>            
+                        <tr>
+                            <td>Model:</td>
+                            <td>{{node['model']}}</td>
+                        </tr>
+                        <tr>
+                            <td>Memory:</td>
+                            <td>{{node['memory']}}GB</td>
+                        </tr>
+                        {% for disk in node['disk_strings'] %}
+                        <tr>
+                            <td>{{disk['tier']}}</td>
+                            <td> {{ disk['count'] }} disks ( {{disk['sizes']}} )</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<!-- Zeus section -->
+<div>
+    <button class="btn" type="button" data-toggle="collapse" data-target="#containers" aria-expanded="true" aria-controls="containers">
+        <h1>Containers</h1>
+    </button>
+    
+    <div class="show" id="containers">
+        {% for block in zeus['containers'] | batch(2) %}
+        <div class="row" style="margin-bottom: 30px;">
+            {% for container in block %}
+            <div class="col-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>{{container['name']}} (ID: {{container['id']}})</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td style="width: 40%;">Replication Factor:</td>
+                            <td>{{container['rf']}}</td>
+                        </tr>     
+                        <tr>
+                            <td>AES:</td>
+                            <td>{{container['aes']}}</td>
+                        </tr>       
+                        <tr>
+                            <td>Cache Deduplication:</td>
+                            <td>{{container['dedupe_cache']}}</td>
+                        </tr>
+                        <tr>
+                            <td>Capacity Deduplication:</td>
+                            <td>{{container['dedupe_content']}}</td>
+                        </tr>
+                        <tr>
+                            <td>Compression:</td>
+                            <td>{{container['compression']}}</td>
+                        </tr>
+                        <tr>
+                            <td>Erasure Coding:</td>
+                            <td>{{container['erasure_coding']}}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    </div>
+
+
+
+
+<div></div>
+<button class="btn" type="button" data-toggle="collapse" data-target="#zeus" aria-expanded="true" aria-controls="zeus">
+    <h1>Full zeus config</h1>
+</button>
+<textarea id="json-input" autocomplete="off" style="display:none;">{{zeus_json|safe}}</textarea>
+
+<div class="show" id="zeus">
+    <pre id="json-renderer"></pre>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{super()}}
+    <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+
+    <!--
+    # jquery.json-viewer.js is loaded from template.html
+    <script src="{{url_for('.static', filename='jquery.json-viewer.js')}}"></script>
+    -->
+    <script>
+        $(function() {
+          function renderJson() {
+            try {
+              var input = eval('(' + $('#json-input').val() + ')');
+            }
+            catch (error) {
+              return alert("Cannot eval JSON: " + error);
+            }
+            var options = {
+              collapsed: true,
+              rootCollapsable: false,
+              withQuotes: false,
+              withLinks: false
+            };
+            $('#json-renderer').jsonViewer(input, options);
+          }
+        
+          // Generate on click
+          $('#btn-json-viewer').click(renderJson);
+        
+          // Generate on option change
+          $('p.options input[type=checkbox]').click(renderJson);
+        
+          // Display JSON sample on page load
+          renderJson();
+        });
+    </script>
+{% endblock %}
+
+{% block styles %}
+    {{super()}}
+    <!--
+    # json-viewer.css is loaded from template.html
+    <link href="{{url_for('.static', filename='jquery.json-viewer.css')}}" type="text/css" rel="stylesheet">
+    -->
+{% endblock %}

@@ -1,0 +1,10 @@
+{
+  "_id": "parser:Parser2009",
+  "type": "parser",
+  "schema_version": 1,
+  "enabled": true,
+  "file_patterns": "*2009.html",
+  "file_type": "2009",
+  "concurrency": "mp",
+  "max_workers": 64
+}

@@ -1,0 +1,38 @@
+{
+  "_id": "worker:global",
+  "type": "worker",
+  "max_job_attempts": 5,
+  "log_single_time": false,
+  "log_db_access": false,
+  "job_view": "_design/doc1/_view/jobs_pending",
+  "influxdb_address": "organon-front-01.emea.nutanix.com",
+  "influxdb_port": 8181,
+  "influxdb_database": "example",
+  "influxdb_max_datapoints": 10000,
+  "datastore": "/mnt/datastore1/",
+  "diamond_hostname": "10.197.82.131",
+  "diamond_username": "eng",
+  "diamond_password": "PB7ty6zmeI8mN1u$!",
+  "progress_update_frequency": 5,
+  "influxdb_databases": [
+    "2009-vdisk-stats",
+    "2009",
+    "cvm",
+    "metadata",
+    "hvars",
+    "2009-oplog-flush-stats",
+    "2009-latency",
+    "2009-admctl-queue-stats",
+    "2009-cache-stats"
+  ],
+  "objects": {
+    "endpoint_url": "https://organon-prod.organon-objects.emea.nutanix.com",
+    "aws_access_key_id": "KtVNPE9LYE42L8b5UX5xRwcYlNMB7QOW",
+    "aws_secret_access_key": "dSa62mxeDO3D3xlvPPqMfDfuyiby2wgs",
+    "verify": false
+  },
+  "parser_timeout": 5400,
+  "default_max_workers": 16,
+  "influxdb_ssl": false,
+  "influxdb_token": ""
+}

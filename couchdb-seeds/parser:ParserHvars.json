@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserHvars",
+  "schema_version": 1,
+  "enabled": true,
+  "type": "parser",
+  "file_patterns": "*h-vars.txt",
+  "file_type": "2009-h-vars"
+}

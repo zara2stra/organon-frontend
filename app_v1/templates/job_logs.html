@@ -1,0 +1,23 @@
+{% extends 'template.html' %}
+
+{% block page %}
+  <h2>{{job['_id']}} - Logs</h2>
+  <br/>
+  <div class="table-responsive">
+    <table>
+      <tbody style="font-size: small; font-family: monospace;">
+        {{logs | safe}}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block styles %}
+{{super()}}
+<style>
+pre {
+    display: inline;
+    margin: 0;
+}
+</style>
+{% endblock %}

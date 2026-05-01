@@ -1,0 +1,152 @@
+{% extends 'template.html' %}
+
+{% block page %}
+<input type="hidden" id="seriesStart" name="seriesStart" value="{{job['series_start']}}">
+<input type="hidden" id="seriesEnd" name="seriesEnd" value="{{job['series_end']}}">
+<input type="hidden" id="jobId" name="jobId" value="{{job['_id']}}">
+
+<p><span class="badge badge-dark">{{job['cluster_name']}} ({{job['cluster_id']}})</span></p>
+
+<ul class="nav nav-tabs navbar-dark" role="tablist" id="myTab">
+  <li class="nav-item">
+    <a class="nav-link active text-dark" id="configTab" data-toggle="tab" href="#configContent">Configuration</a>
+  </li>
+
+</ul>
+
+<div id="tabContent" class="tab-content">
+  <div class="tab-pane fade active show" id="configContent">
+
+
+    <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#general" aria-expanded="true" aria-controls="general">
+          <h5>General Information</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="general">
+      <div class="card-body">
+        {% include 'job_v3_general.html' %}
+      </div>
+    </div>
+  </div>
+
+  <br />
+
+  <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#parsers" aria-expanded="true" aria-controls="parsers">
+          <h5>Parser status</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="parsers">
+      <div class="card-body">
+        {% include 'job_v3_parsers.html' %}
+      </div>
+    </div>
+  </div>
+
+  <br />
+
+  {% if zeus %}
+  <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#cluster" aria-expanded="false" aria-controls="cluster">
+          <h5>Cluster information</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="cluster">
+      <div class="card-body">
+        {% include 'job_v3_cluster.html' %}
+      </div>
+    </div>
+  </div>
+  <br />
+  {% endif %}
+
+  {% if zeus %}
+  <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#cvms" aria-expanded="false" aria-controls="cvms">
+          <h5>Controller VMs</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="cvms">
+      <div class="card-body">
+        {% include 'job_v3_cvms.html' %}
+      </div>
+    </div>
+  </div>
+  <br />
+  {% endif %}
+
+  {% if zeus %}
+  <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#containers" aria-expanded="false" aria-controls="containers">
+          <h5>Containers</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="containers">
+      <div class="card-body">
+        {% include 'job_v3_containers.html' %}
+      </div>
+    </div>
+  </div>
+  <br />
+  {% endif %}
+
+  {% if zeus %}
+  <div class="card">
+    <div class="card-header">
+      <a class="btn btn-link text-dark" type="button" data-toggle="collapse" data-target="#zeus" aria-expanded="false" aria-controls="zeus">
+          <h5>Full Zeus data</h5>
+      </a>
+    </div>
+    <div class="collapse show" id="zeus">
+      <div class="card-body">
+        <textarea id="json-input" autocomplete="off" style="display:none;">{{zeus_json|safe}}</textarea>
+        <pre id="json-renderer"></pre>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+    {{super()}}
+    <script src="{{url_for('.static', filename='jquery.json-viewer.js')}}"></script>
+    <script>
+        $(function() {
+          function renderJson() {
+            try {
+              var input = eval('(' + $('#json-input').val() + ')');
+            }
+            catch (error) {
+              return alert("Cannot eval JSON: " + error);
+            }
+            var options = {
+              collapsed: true,
+              rootCollapsable: false,
+              withQuotes: false,
+              withLinks: false
+            };
+            $('#json-renderer').jsonViewer(input, options);
+          }
+        
+          // Generate on click
+          $('#btn-json-viewer').click(renderJson);
+        
+          // Generate on option change
+          $('p.options input[type=checkbox]').click(renderJson);
+        
+          // Display JSON sample on page load
+          renderJson();
+        });
+    </script>
+{% endblock %}

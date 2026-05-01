@@ -1,0 +1,15 @@
+{
+  "_id": "5622befd212c8f80b3ae33c32f0076e9",
+  "id": "parser:ParserMPstat",
+  "key": false,
+  "value": "parser:ParserMPstat",
+  "doc": {
+    "_id": "parser:ParserMPstat",
+    "_rev": "4-d1ffc8f47191120b04b31e2249ed615d",
+    "type": "parser",
+    "schema_version": 1,
+    "enabled": false,
+    "file_patterns": "*_mpstat",
+    "file_type": "mpstat"
+  }
+}

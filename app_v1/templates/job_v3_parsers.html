@@ -1,0 +1,17 @@
+<table class="table" style="width:70%;">
+    <tbody>
+        <tr>
+            <th>Parser</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Failures</th>
+        </tr>
+        {% for parser, data in job.get('parser_status', {}).items() %}
+        <tr>
+            <td>{{ parser }}</td>
+            <td>{{ data.get('status') }}</td>
+            <td>{{ data.get('success_counter', 0) + data.get('failed_counter', 0) }} / {{ data.get('total_files', 0) }}</td>
+            <td>{{ data.get('failed_counter') }}</td>
+        </tr>
+        {% endfor %}
+</table>

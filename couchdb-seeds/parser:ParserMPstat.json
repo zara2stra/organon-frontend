@@ -1,0 +1,8 @@
+{
+  "_id": "parser:ParserMPstat",
+  "type": "parser",
+  "schema_version": 1,
+  "enabled": false,
+  "file_patterns": "*_mpstat",
+  "file_type": "mpstat"
+}

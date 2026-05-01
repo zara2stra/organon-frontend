@@ -1,0 +1,60 @@
+<ul class="nav flex-column">
+    <li class="nav-item">
+      <a class="nav-link" href="/job?job={{job['_id']}}">Overview</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{disabled['config']}}" href="/job/config?job={{job['_id']}}">Cluster configuration</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{disabled['objects']}}" href="/job/{{job['_id']}}/filebrowser">
+        File browser
+      </a>
+    </li>
+  </ul>
+
+  <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+    <span>Dashboards</span>
+  </h6>
+  <ul class="nav flex-column mb-2">
+    <li class="nav-item">
+      <a class="nav-link {{disabled['grafana']}}" href="/grafana/d/gDHVdOyMz/cluster?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}" target="_blank">
+        Cluster
+      </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{disabled['grafana']}}" href="/grafana/d/yLFy1OsMk/cvm?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}" target="_blank">
+          CVM
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{disabled['grafana']}}" href="/grafana/d/KjxXrDsGk/vm?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}" target="_blank">
+          VM
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{disabled['grafana']}}" href="/grafana/d/pIaPrvyMk/vdisk?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}" target="_blank">
+          vDisk
+        </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{disabled['initiator']}}" href="/job/initiator?job={{job['_id']}}">
+        iSCSI initiator
+      </a>
+    </li>
+  </ul>
+  <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+    <span>Tools</span>
+  </h6>
+  <ul class="nav flex-column mb-2">
+    <li class="nav-item">
+      <a class="nav-link" href="/job/alldashboards?job={{job['_id']}}">User dashboards</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{disabled['logs']}}" href="/job/logs?job={{job['_id']}}">Parser Log</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="/job/rerun?job={{job['_id']}}">Re-run job</a>
+    </li>
+  </ul>
+
+

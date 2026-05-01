@@ -1,0 +1,89 @@
+services:
+  apache:
+    container_name: apache
+    build: apache
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "6984:6984"
+    dns:
+      - 10.66.40.5
+    volumes:
+      - /home/nutanix/ssl/organon.pem:/etc/ssl/organon.pem:ro
+      - /home/nutanix/ssl/organon.key:/etc/ssl/organon.key:ro
+      - "./apache/organon.conf:/etc/apache2/sites-enabled/organon.conf"
+      - "./apache/mellon.conf:/etc/apache2/conf-enabled/mellon.conf"
+      - /home/nutanix/ssl/mellon.crt:/etc/apache2/saml2/mellon.crt:ro
+      - /home/nutanix/ssl/mellon.key:/etc/apache2/saml2/mellon.key:ro
+      - /home/nutanix/ssl/mellon.xml:/etc/apache2/saml2/mellon.xml:ro
+      - /mnt/temp-files:/mnt/temp-files:ro
+
+  organon-app-v2:
+    container_name: organon-app-v2
+    build: app_v2
+    restart: always
+    dns:
+      - 10.66.40.5
+    volumes:
+      - ./app_v2/:/app
+      - /mnt/temp-files:/mnt/temp-files
+
+  organon-app-v1:
+    container_name: organon-app-v1
+    build: app_v1
+    restart: always
+    environment:
+      SCRIPT_NAME: "/v1"
+    dns:
+      - 10.66.40.5
+    volumes:
+      - ./app_v1/:/app
+      - /mnt/temp-files:/mnt/temp-files
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana-oss:10.4.15
+    restart: always
+    volumes:
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini
+      - /mnt/grafana:/var/lib/grafana
+      - ./grafana/custom-kiosk.css:/usr/share/grafana/public/custom/custom-kiosk.css:ro
+      - ./grafana/index.html:/usr/share/grafana/public/views/index.html:ro
+      - ./grafana/patched-build/influxdbPlugin.140a7777089f9559c11c.js:/usr/share/grafana/public/build/influxdbPlugin.140a7777089f9559c11c.js:ro
+
+
+  couchdb:
+    container_name: couchdb
+    image: apache/couchdb:3.5
+    # Port 6984 is now exposed via apache (TLS reverse proxy).
+    # Internal apps still reach CouchDB via the docker network at couchdb:6984.
+    dns:
+      - 10.66.40.5
+    restart: always
+    volumes:
+      - /mnt/couchdb/local.ini:/opt/couchdb/etc/local.d/organon.ini
+      - /mnt/couchdb:/opt/couchdb/data
+      - /home/nutanix/ssl/organon.pem:/ssl/couchdb.pem:ro
+      - /home/nutanix/ssl/organon.key:/ssl/couchdb.key:ro
+      - /home/nutanix/ssl/couchdb-ca.pem:/ssl/couchdb_ca.pem:ro
+
+  influxdb3:
+    container_name: influxdb3
+    image: influxdb:3-core
+    restart: always
+    ports:
+      - "8181:8181"
+    dns:
+      - 10.66.40.5
+    user: "1500:1500"
+    command:
+      - influxdb3
+      - serve
+      - --node-id=organon-front-03
+      - --object-store=file
+      - --data-dir=/var/lib/influxdb3
+      - --http-bind=0.0.0.0:8181
+      - --without-auth
+    volumes:
+      - /mnt/influxdb3:/var/lib/influxdb3

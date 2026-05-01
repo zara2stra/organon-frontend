@@ -1,0 +1,16 @@
+{
+  "_id": "parser:ParserObjectsUpload",
+  "type": "parser",
+  "schema_version": 1,
+  "enabled": true,
+  "concurrency": "mt",
+  "max_workers": 32,
+  "file_patterns": "*",
+  "file_type": "*",
+  "objects": {
+    "endpoint_url": "https://organon-prod.organon-objects.emea.nutanix.com",
+    "aws_access_key_id": "KtVNPE9LYE42L8b5UX5xRwcYlNMB7QOW",
+    "aws_secret_access_key": "dSa62mxeDO3D3xlvPPqMfDfuyiby2wgs",
+    "verify": false
+  }
+}

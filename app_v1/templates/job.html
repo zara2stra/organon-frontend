@@ -1,0 +1,61 @@
+{% extends 'template.html' %}
+
+{% block page %}
+  <h2>Status: {{job['current_status']}}</h2>
+  <br/>
+  <div class="table-responsive">
+
+  <h5>Basic information:</h6>
+
+    <table class="table" style="width: 70%;">
+      <tbody>
+        <tr>
+          <td style="width: 20%;">Current status:</td>
+          <td>{{job['current_status']}}</td>
+        </tr>
+        <tr>
+          <td>Source file:</td>
+          
+          {% if "source_diamond" in job %}
+            <td>{{job['source_diamond']}} (Diamond)</td>
+          {% elif "source_original_name" in job %}
+            <td>{{job['source_original_name']}}</td>
+          {% else %}
+            <td>Unknown</td>
+          {% endif %}
+        </tr>
+        <tr>
+          <td>Created by user:</td>
+          
+          {% if "created_by_user" in job %}
+            <td>{{job['created_by_user']}}</td>
+          {% else %}
+            <td>Unknown</td>
+          {% endif %}
+
+        </tr>
+        <tr>
+          <td>Cluster UUID:</td>
+          <td>{{job['cluster_uuid']}}</td>
+        </tr>
+        <tr>
+          <td>Assigned worker:</td>
+          <td>{{job['assigned_worker']}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h5>Job history</h5>
+  <div class="table-responsive">
+    <table class="table" style="width:70%;">
+      <tbody>
+      {% for status in job['pretty_status_history'] %}
+      <tr>
+        <td style="width: 20%;">{{ status['change_time']}}</td>
+        <td>{{ status['new_status']}}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

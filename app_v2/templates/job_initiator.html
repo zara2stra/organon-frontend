@@ -1,0 +1,15 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+  <h2>Select initiator to process</h2>
+  <br/>
+    <ul>
+    {% for initiator in initiators %}
+      <li class="nav-item">
+        <a class="nav-link"  href="https://organon.emea.nutanix.com/grafana/d/iT7tgjpMz/stargate-vdisk-centric-grouped?orgId=1&from={{job['series_start']}}&to={{job['series_end']}}&var-job={{job['_id']}}{{initiator['url']}}" target="_blank">
+              {{initiator['name']}}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+{% endblock %}

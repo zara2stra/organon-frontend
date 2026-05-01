@@ -1,0 +1,17 @@
+{
+  "_id": "5622befd212c8f80b3ae33c32f00a80e",
+  "id": "parser:Parser2009",
+  "key": true,
+  "value": "parser:Parser2009",
+  "doc": {
+    "_id": "parser:Parser2009",
+    "_rev": "12-a74680f3c7e3eedaaa2b38037df7f5e7",
+    "type": "parser",
+    "schema_version": 1,
+    "enabled": true,
+    "file_patterns": "*2009.html",
+    "file_type": "2009",
+    "concurrency": "mp",
+    "max_workers": 64
+  }
+}

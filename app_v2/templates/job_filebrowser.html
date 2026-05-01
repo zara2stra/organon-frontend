@@ -1,0 +1,360 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+<div class="container-fluid h-100">
+    <div class="row justify-content-center h-100">
+        <div class="h-100 w-100 d-flex flex-column">
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="fileBrowserCvmChooser" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">CVM</button>
+                        <div id="fileBrowserCvmDropdown" class="dropdown-menu" style="max-height:400px; overflow:auto;" aria-labelledby="dropdownMenuButton">
+                        {% for cvm in cvms %}
+                        <a class="dropdown-item dropdownCvmFile">{{ cvm }}</a>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-1">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="fileBrowserFileTypeChooser" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">File</button>
+                        <div id="fileBrowserTypeDropdown" class="dropdown-menu" style="max-height:400px; overflow:auto;" aria-labelledby="dropdownMenuButton">
+                        {% for type in file_types %}
+                        <a class="dropdown-item dropdownTypeFile">{{ type }}</a>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                    <input style="width: 100%;" type="range" class="form-range timeSlider" min="0" max="0" step="1" id="fileBrowserTimeSlider" value=0>
+                    <div class="col-sm-1">
+                        <a id="fileBrowserPrev" class="prevFile" href="#">Previous </a>
+                    </div>
+                    <div class="col-sm-1">
+                        <a id="fileBrowserNext" class="nextFile" href="#">Next </a> 
+                    </div>
+                    <div class="col-sm-2">
+                        <p id="fileBrowserTime"></p>
+                    </div>
+                    <div class="col-sm-2">
+                        <p id="fileBrowserIter"></p>
+                    </div>
+            </div>
+	    
+            <div class="row flex-grow-1 embed-responsive embed-responsive-custom" id="fileBrowserRowFrame">
+	            <input type="hidden" id="fileBrowserFileList" value="None">
+	      
+	        <!-- iFrame is dynamically generated -->
+                <!-- <iframe class="flex-grow-1" name="fileBrowserFrame" id="fileBrowserFrame" style="border: 0px; padding:0; margin:0;" ></iframe> -->
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<form id="fileBrowserFrameform" class="fileFrameForm" target="fileBrowserFrame" method="post" action="/api/file_fetch" >
+    <input id="fileBrowserFileName" type="hidden" name="file" value=""/>
+
+</form>
+
+{% endblock %}
+
+{% block styles %}
+    {{super()}}
+<link rel="stylesheet" href="{{url_for('.static', filename='dashboard_iframe.css')}}">
+
+{% endblock %}
+
+{% block scripts %}
+{{super()}}
+<script>
+
+/**
+ * TODOs: 
+ *    + Put this JS in a separate file.
+ *    + Restrict to select the same CVM/File conbination in different tabs.
+ *    + Fix when CVM change if timeSlider laid in an invalid range it will break the tab. E.g. when the new 
+ *      CVM has less samples than the previous one and the current range is higher. One possible solution is 
+ *      to reset the timeSlider when the CVM change.
+ *    + Move this comments to be hidden from the HTML page : )
+ */ 
+
+    var cvm = ""
+    var type = ""
+    var file_list = {}
+    var time_range = 0
+    var scroll_pos = 0
+    var tabPrefix = "fileBrowser"
+    var tabTitle = ""
+
+
+/** 
+ * The tabPrefix is used across all functions to determine what is the current working tab (aka context).
+ *
+ * The tabPrefix is defined as follow: It start with the later "T" as for time, then it's appended the CVM IP
+ * without the dots, an underscore and the file type currently selected. For example: If CVM 1.2.3.4 is selected
+ * along with the 2009-iscsi file type, then the corresponding tabPrefix is "T1234_2009-iscsi".
+ *
+ * Then element's IDs inside a tab are named after the tabPrefix by appending the element type to it in 
+ * camel case, this is [tabPrefix]+[Element type], for the previous example the iframe in that tab will 
+ * be named: "T1234_2009-iscsiFrame", while the time slider in the same tab will be named "T1234_2009-iscsiTimeSlider".
+ *
+ * This allows to unequivocally identify the elements in different TABs.
+ * 
+ */
+  
+  $(document).ready(function(){
+
+      /**
+       * Move to the next file in the list of the current tab.
+       * The function is bind to all elements of class nextFile and it unbind it first 
+       * to avoid double binding when switching the CVM or file type.
+       *
+       * TODO: 
+       *   + tabPrefix should be a local variable. Fix first the global references in other functions before removing here.
+       */
+      $(".nextFile").off('click').click( function(e) {
+	  tabPrefix = $(this).attr("id").replace("Next","");
+	  var range = +$("#" + tabPrefix + "TimeSlider").val();
+	  time_range = $("#" + tabPrefix + "TimeSlider").attr("max");
+	  type = $("#" + tabPrefix + "FileTypeChooser").text();
+	  cvm = $("#" + tabPrefix + "CvmChooser").text()
+
+	  // jquery.post should be removed and use hidden element instead in the next and prev elements
+          jQuery.post( "/api/file_list", {
+              "job": "{{ job['_id'] }}", 
+              "file_type": type,
+              "cvm": cvm
+          },
+          updateFileList
+          );
+
+	  if (range != time_range ) {
+              range = range + 1;
+	      $("#" + tabPrefix + "TimeSlider").val(range);
+              timeChange();	      
+          }
+      });
+
+      /**
+       * Move to the previous file in the list of the current tab.
+       * The function is bind to all elements of class prevFile and it unbind it first 
+       * to avoid double binding when switching the CVM or file type.
+       *
+       * TODO: 
+       *   + tabPrefix should be a local variable. Fix first the global references in other functions before removing here.
+       */      
+      $(".prevFile").off('click').click( function(e) {
+	  tabPrefix = $(this).attr("id").replace("Prev","");
+	  var range = +$('#' + tabPrefix + 'TimeSlider').val();
+	  time_range = $("#" + tabPrefix + "TimeSlider").attr("max");	  
+	  type = $("#" + tabPrefix + "FileTypeChooser").text();
+	  cvm = $("#" + tabPrefix + "CvmChooser").text()
+
+	  // jquery.post should be removed and use hidden element instead in the next and prev elements	  
+          jQuery.post( "/api/file_list", {
+              "job": "{{ job['_id'] }}", 
+              "file_type": type,
+              "cvm": cvm
+          },
+          updateFileList
+          );
+	  
+          if (range != 0) {
+              range = range - 1;
+	      $('#' + tabPrefix + 'TimeSlider').val(range);
+              timeChange();
+          }
+      });
+
+      /**
+       * When the timeSlider is changed by the UI it moves to the corresponding file in the current tab.
+       * The function is bind to all elements of class timeSlider and it unbind it first 
+       * to avoind double binding when switching the CVM or file type.
+       *
+       * TODO: 
+       *   + tabPrefix should be a local variable. Fix first the global references in other functions before removing here.
+       */
+      $(".timeSlider").off('change').change( function(e) {
+	  tabPrefix = $(this).attr("id").replace("TimeSlider","");
+	  var range = +$(this).val();
+	  time_range = $("#" + tabPrefix + "TimeSlider").attr("max");	  	  
+	  type = $("#" + tabPrefix + "FileTypeChooser").text();
+	  cvm = $("#" + tabPrefix + "CvmChooser").text()
+
+	  // jquery.post should be removed and use hidden element instead in this function.
+          jQuery.post( "/api/file_list", {
+              "job": "{{ job['_id'] }}", 
+              "file_type": type,
+              "cvm": cvm
+          },
+          updateFileList
+          );
+
+	  // No validation needed as timeSlider should always have a valid value.
+	  timeChange();
+      });
+      
+      /**
+       * Change the selected CVM.
+       *
+       * TODO: 
+       *   + tabPrefix should be a local variable. Fix first the global references in other functions before removing here. 
+       */      
+      $(".dropdownCvmFile").click( function(e) {
+	  tabPrefix = $(this).parent().attr("id").replace("CvmDropdown","");
+	  type = $("#" + tabPrefix + "FileTypeChooser").text();
+	  cvm = $(this).text();
+	  
+	  switchTabContext();
+	  
+	  $("#" + tabPrefix + "CvmChooser").text(cvm);
+	
+          jQuery.post( "/api/file_list", {
+              "job": "{{ job['_id'] }}", 
+              "file_type": type,
+              "cvm": cvm
+          }, function (data){
+              updateFileList(data);
+	      timeChange();
+	  }
+	  );
+	  
+      });
+
+      /**
+       * Change the selected file type.
+       *
+       * TODO: 
+       *   + tabPrefix should be a local variable. Fix first the global references in other functions before removing here. 
+       */      
+      $(".dropdownTypeFile").click( function(e) {
+	  tabPrefix = $(this).parent().attr("id").replace("TypeDropdown","");
+	  type = $(this).text();
+	  cvm = $("#" + tabPrefix + "CvmChooser").text();
+
+	  switchTabContext();
+
+	  $("#" + tabPrefix + "FileTypeChooser").text(type);
+
+	  jQuery.post( "/api/file_list", {
+              "job": "{{ job['_id'] }}", 
+              "file_type": type,
+              "cvm": cvm
+          }, function (data){
+              updateFileList(data);
+	      timeChange();
+	  }
+	  );
+	  
+      });
+      
+  });
+
+    /**
+     * Change the file displayed in the current tab.
+     * It required tabPrefix to be previously populated with the prefix of the current tab.
+     *
+     * TODO: 
+     *    + tabPrefix should be a function parameter intead of global variable.
+     *    + file_list should be a local variable. Global is No longer needed because we have a hidden element.
+     *      but first remove any reference to the global variable.
+     */
+    function timeChange() {
+	var range = document.getElementById(tabPrefix + 'TimeSlider').value;
+	file_list = JSON.parse($("#" + tabPrefix + "FileList").attr("value"));
+	
+        if (Object.keys(file_list).length > 0) {
+            var time = Object.keys(file_list)[range].split("T")[1];
+	    $("#" + tabPrefix + "Time").text("Time: " + time);
+	    $("#" + tabPrefix + "Iter").text("Sample: " + range);
+            document.getElementById(tabPrefix + "FileName").value=file_list[Object.keys(file_list)[range]]
+
+	    // Remove and create new iFrame for displaying file
+	    if ($("#" + tabPrefix + 'Frame').length > 0) {
+		$("#" + tabPrefix + 'Frame').remove();
+	    }
+	    $('<iframe>', {
+		class: "flex-grow-1",
+		id:  tabPrefix + "Frame",
+		name: tabPrefix + "Frame",
+		style: "border: 0px; padding:0; margin:0;"
+	    }).appendTo("#" + tabPrefix + "RowFrame");	    
+
+            document.getElementById(tabPrefix + 'Frameform').submit();
+        }
+    }
+
+    /**
+     * Update the file list and range in the corresponding elements of the active tab. 
+     * This is a callback function of the jQuery.post that gather the list of files.
+     *
+     * TODO: 
+     *    + Remove getElementById call with jquery call.
+     *    + tabPrefix should be a function parameter instead of global variable.
+     */
+    function updateFileList(data, status){
+        file_list = data;
+	$("#" + tabPrefix + "FileList").attr("value", JSON.stringify(file_list));
+        time_range = Object.keys(file_list).length - 1;
+        document.getElementById(tabPrefix + "TimeSlider").max = time_range;
+    }
+
+
+    /**
+     * When a different CVM or File type is selected it change the tab context
+     * by modifiying all element's IDs belonging to that tab to the corresponding
+     * CVM and file type selected.
+     *
+     * TODO:
+     *   + Get rid of tab variable.
+     *   + Get rid of last tabPrefix assignment. First remove all dependencies of it.
+     */
+    function switchTabContext () {
+
+	let button = document.createElement("button");
+	button.classList.add("close","closeTab");
+	button.type = "button";
+	button.innerHTML = "x";
+	
+ 	tabTitle = cvm + "@" + type;
+
+	tab = $("#" + tabPrefix + "Tab");
+	tab.text(tabTitle);
+	tab.append(button);
+	registerCloseEvent();
+
+	// Update tab and content ID
+	// T at the beginning is to comply with js restrictions for IDs, must start with char not number.
+	newTabPrefix = "T" + cvm.replaceAll('.','') + "_" + type;
+
+	$("#" + tabPrefix + "CvmChooser").attr("id", newTabPrefix + "CvmChooser");
+	$("#" + tabPrefix + "CvmDropdown").attr("id", newTabPrefix + "CvmDropdown");
+	$("#" + tabPrefix + "FileTypeChooser").attr("id", newTabPrefix + "FileTypeChooser");
+	$("#" + tabPrefix + "TypeDropdown").attr("id", newTabPrefix + "TypeDropdown");
+	$("#" + tabPrefix + "TimeSlider").attr("id", newTabPrefix + "TimeSlider");
+	$("#" + tabPrefix + "Prev").attr("id", newTabPrefix + "Prev");	
+	$("#" + tabPrefix + "Next").attr("id", newTabPrefix + "Next");
+	$("#" + tabPrefix + "Time").attr("id", newTabPrefix + "Time");
+	$("#" + tabPrefix + "Iter").attr("id", newTabPrefix + "Iter");	
+	
+	$("#" + tabPrefix + "RowFrame").attr("id", newTabPrefix + "RowFrame");
+	$("#" + tabPrefix + "FileList").attr("id", newTabPrefix + "FileList");	
+	
+	$("#" + tabPrefix + "Frame").attr("id", newTabPrefix + "Frame");
+	$("#" + newTabPrefix + "Frame").attr("name", newTabPrefix + "Frame");
+
+	$("#" + tabPrefix + "Frameform").attr("id", newTabPrefix + "Frameform");
+	$("#" + newTabPrefix + "Frameform").attr("target", newTabPrefix + "Frame"); 
+	
+	$("#" + tabPrefix + "FileName").attr("id", newTabPrefix + "FileName");
+	
+	$(button).parent().attr({"id":newTabPrefix + "Tab","href":"#" + newTabPrefix + "Content"});
+	$("#" + tabPrefix + "Content").attr("id", newTabPrefix + "Content")
+	
+	tabPrefix = newTabPrefix;
+    }
+
+</script>
+{% endblock %}

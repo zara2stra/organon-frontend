@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+.python-version
+
+# Backups produced by in-place patches during operations
+*.bak.*
+*.pre_v3*
+.promo_backups/
+.maint_btn_backups/
+
+# Maintenance flag (state, not code)
+app_v2/MAINTENANCE
+app_v1/MAINTENANCE
+
+# OS / editor noise
+.DS_Store
+._*
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local-only artifacts
+*.tgz
+*.tar.gz
+nohup.out
+
+# Grafana migration scratch (JSON dumps from one-off migrations)
+grafana/migration_backups/*.tmp

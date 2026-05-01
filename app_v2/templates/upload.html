@@ -1,0 +1,43 @@
+{% extends 'template.html' %}
+
+{% block scripts %}
+    {{super()}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.2/min/dropzone.min.js" integrity="sha512-9WciDs0XP20sojTJ9E7mChDXy6pcO0qHpwbEJID1YVavz2H6QBz5eLoDD8lseZOb2yGT8xDNIV7HIe1ZbuiDWg==" crossorigin="anonymous"></script>
+    <script type="application/javascript">
+        Dropzone.options.dropper = {
+            paramName: 'file',
+            chunking: true,
+            forceChunking: true,
+            url: '/upload',
+            maxFilesize: 10240, // 10GB
+            chunkSize: 1048576, // 1MB,
+            sending: function(file, xhr, formData){
+                formData.append('uuid', '{{uuid}}');
+            }
+        }
+    </script>
+    <script>
+            Dropzone.autoDiscover = false;
+            $(function() {
+                var myDropzone = new Dropzone("#dropper");
+                myDropzone.on("queuecomplete", function(file) {
+                    // Called when all files in the queue finish uploading.
+                    window.location = "/upload_complete?uuid={{uuid}}&filename=" + encodeURIComponent(myDropzone.files[0].name);
+                });
+            })
+
+    </script>
+{% endblock %}
+
+{% block styles %}
+    {{super()}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.2/dropzone.css" integrity="sha512-CmjeEOiBCtxpzzfuT2remy8NP++fmHRxR3LnsdQhVXzA3QqRMaJ3heF9zOB+c1lCWSwZkzSOWfTn1CdqgkW3EQ==" crossorigin="anonymous" />
+{% endblock %}
+
+{% block page %}
+
+    <form method="POST" action='/upload' class="dropzone dz-clickable" 
+        id="dropper" enctype="multipart/form-data">
+    </form>
+
+{% endblock %}

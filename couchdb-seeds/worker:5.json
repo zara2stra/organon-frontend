@@ -1,0 +1,7 @@
+{
+  "_id": "worker:5",
+  "schema_version": 1,
+  "disabled": false,
+  "type": "worker",
+  "log_url": "http://organon-worker-05.emea.nutanix.com:8080/logs/"
+}

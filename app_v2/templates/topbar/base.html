@@ -1,0 +1,93 @@
+{% if not error is defined %}
+
+{% set _user_full = request.headers.get('X-WEBAUTH-USER', '') %}
+{% set _user_short = _user_full.split('@')[0] if _user_full else '' %}
+
+<nav class="navbar sticky-top navbar-expand-sm navbar-dark">
+  <a class="navbar-brand" href="{{ url_for('job_list')  }}">Organon</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarColor01">
+    <ul class="navbar-nav mr-auto">
+
+      {% include "topbar/" ~ request.url_rule.endpoint.split(".")[0] + ".html" ignore missing %}
+
+      <li class="nav-item active">
+      {% if not job %}
+        <a class="nav-link" id="uploadMenuOption" href="{{ url_for('upload') }}">Upload</a>
+      {% else %}
+        <a class="nav-link" id="uploadMenuOption" href="{{ url_for('upload') }}" target="_blank">Upload</a>
+      {% endif %}
+      </li>
+    </ul>
+
+    {% if _user_full %}
+    <div class="user-chip" title="Logged in as {{ _user_full }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+      </svg>
+      <span class="user-chip__name">{{ _user_short }}</span>
+    </div>
+    {% endif %}
+
+    {% if is_admin %}
+    <button type="button"
+            id="adminMaintToggle"
+            class="admin-maint-toggle{% if maintenance_active %} is-active{% endif %}"
+            data-active="{{ 'true' if maintenance_active else 'false' }}"
+            title="{{ 'Maintenance banner is ON — click to disable' if maintenance_active else 'Maintenance banner is OFF — click to enable' }}"
+            aria-label="Toggle maintenance banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.7 6.3a4 4 0 1 0 3 3l-2.5 2.5-2.4-.7-.7-2.4 2.6-2.4z"/>
+        <path d="M14 10 4 20"/>
+      </svg>
+      <span class="admin-maint-toggle__label">{{ 'ON' if maintenance_active else 'OFF' }}</span>
+    </button>
+    <script>
+      (function () {
+        var btn = document.getElementById('adminMaintToggle');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          var willEnable = btn.dataset.active !== 'true';
+          var msg = willEnable
+            ? 'Enable the maintenance banner for ALL non-admin users?'
+            : 'Disable the maintenance banner?';
+          if (!window.confirm(msg)) return;
+          btn.disabled = true;
+          fetch('/admin/maintenance/toggle', { method: 'POST', credentials: 'same-origin' })
+            .then(function (r) {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(function (data) {
+              btn.dataset.active = data.active ? 'true' : 'false';
+              btn.classList.toggle('is-active', !!data.active);
+              btn.querySelector('.admin-maint-toggle__label').textContent = data.active ? 'ON' : 'OFF';
+              btn.title = data.active
+                ? 'Maintenance banner is ON — click to disable'
+                : 'Maintenance banner is OFF — click to enable';
+            })
+            .catch(function (err) {
+              window.alert('Failed to toggle maintenance: ' + err.message);
+            })
+            .finally(function () {
+              btn.disabled = false;
+            });
+        });
+      })();
+    </script>
+    {% endif %}
+
+    <button type="button" class="theme-toggle" aria-label="Toggle theme" title="Toggle light / dark theme">
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+
+  </div>
+</nav>
+
+{% endif %}

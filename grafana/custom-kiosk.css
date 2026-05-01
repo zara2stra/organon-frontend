@@ -1,0 +1,45 @@
+/* =====================================================
+   Custom CSS to create a "kiosk-with-variables" view.
+   Hides all Grafana navigation chrome but keeps the
+   dashboard variable/submenu bar visible.
+   ===================================================== */
+
+/* 1. Hide the top fixed nav toolbar (logo, search, breadcrumbs, share, time range) */
+[data-testid="data-testid Nav toolbar"] {
+  display: none !important;
+}
+
+/* 2. Hide the dashboard navigation header (if rendered separately) */
+[data-testid="data-testid Dashboard navigation"] {
+  display: none !important;
+}
+header[data-testid*="Dashboard navigation"] {
+  display: none !important;
+}
+
+/* 3. Hide the mega menu sidebar */
+[data-testid="data-testid navigation mega-menu"] {
+  display: none !important;
+}
+
+/* 4. Collapse the fixed top-bar container to zero height.
+   In Grafana 10.4, the chrome is rendered in a position:fixed div
+   that pushes content down via a matching top-margin on <main>. */
+body > #reactRoot > div > div > div[style*="position"] {
+  display: none !important;
+}
+
+/* 5. Remove any top margin/padding on the content area caused by the hidden fixed bar */
+main, #pageContent, .main-view {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* 6. Legacy class-based selectors for completeness */
+.page-toolbar {
+  display: none !important;
+}
+
+.sidemenu {
+  display: none !important;
+}

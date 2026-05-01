@@ -1,0 +1,52 @@
+{% extends 'template.html' %}
+
+{% block page %}
+
+  <h2>Recent uploads</h2>
+  <br />
+  <div class="table-responsive">
+    <table id="example" class="table table-hover table-sm">
+      <thead>
+        <tr>
+          <th>Added</th>
+          <th>Cluster ID</th>
+          <th>Cluster name</th>
+          <th>Start time (UTC)</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th>User</th>
+        </tr>
+      </thead>
+
+      <tbody>
+          {%for job in jobs%}
+          <tr class="rowlink" onclick="window.location='{{ url_for('job_route.job') }}?job={{ job['_id'] }}';">
+              <td>{{ job['created_at_short']}}</td>
+              <td>{{ job.get('cluster_id','Unknown') }}</td>
+              <td>{{ job.get('cluster_name', 'Unknown') }}</td>
+              <td>{{ job.get('series_start', 'Unknown') }}</td>
+              <td>{{ job.get('duration', '0') }} min</td>
+              <td>{{ job.get('current_status', 'Unknown')}}</td>
+              <td>{{ job.get('created_by_user', 'Unknown')}}</td>
+          </tr>
+          {%endfor%}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}
+
+{% block scripts %}
+  {{super()}}
+  <script>
+    $(document).ready(function() {
+        $('#example').DataTable({
+          "lengthMenu": [[20, 40, 60, -1], [20, 40, 60, "All"]],
+          "order": [[ 0, "desc" ]]
+        });
+        
+    } );
+  </script>
+  <script src=" https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
+{% endblock %}

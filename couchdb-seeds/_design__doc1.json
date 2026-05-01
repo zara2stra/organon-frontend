@@ -1,0 +1,27 @@
+{
+  "_id": "_design/doc1",
+  "views": {
+    "jobs_all": {
+      "map": "function (doc) {\n  if (doc.type === 'job')\n    emit(doc.created_at_unix, doc.assigned_worker);\n}"
+    },
+    "jobs_pending": {
+      "map": "function (doc) {\n  if (doc.type === 'job' && doc.current_status !== 'failed' && doc.worker_finished !== true)\n    emit(doc._id);\n}"
+    },
+    "jobs_by_md5": {
+      "map": "function (doc) {\n  if (doc.type === 'job')\n    emit(doc.source_md5, doc._id);\n}"
+    },
+    "jobs_frontend": {
+      "map": "function (doc) {\n  if (doc.type === 'job')\n    emit(doc.created_at_unix, {\n        series_start: doc.series_start,\n        series_end: doc.series_end,\n        current_status: doc.current_status,\n        created_at: doc.created_at,\n        cluster_name: doc.cluster_name,\n        cluster_id: doc.cluster_id,\n        created_by_user: doc.created_by_user\n    })\n}"
+    },
+    "workers": {
+      "map": "function (doc) {\n  if (doc.type === 'worker')\n    emit(doc.disabled, doc._id);\n}"
+    },
+    "influxdb": {
+      "map": "function (doc) {\n  if (doc.type === 'influxdb')\n    emit(doc.disabled, doc._id);\n}"
+    },
+    "parsers": {
+      "map": "function (doc) {\n  if (doc.type === 'parser')\n    emit(doc.enabled, doc._id);\n}"
+    }
+  },
+  "language": "javascript"
+}
