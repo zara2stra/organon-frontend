@@ -1,0 +1,105 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='stargate_traces.css') }}?v=2">
+<div class="stg-wrap" id="stgRoot" data-job="{{ job['_id'] }}">
+  <div class="stg-toolbar">
+    <div class="stg-toolbar__title">
+      <h2>Stargate traces</h2>
+      <span class="stg-beta">beta</span>
+    </div>
+    <div class="stg-toolbar__controls">
+      <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="stgCvmBtn" data-toggle="dropdown">
+          CVM
+        </button>
+        <div class="dropdown-menu stg-scroll-menu" id="stgCvmMenu">
+          {% for cvm in cvms %}
+          <a class="dropdown-item stg-cvm-item" href="#">{{ cvm }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="stg-slider-block">
+        <input type="range" class="form-range" min="0" max="0" value="0" id="stgSlider" disabled>
+        <div class="stg-slider-meta">
+          <a href="#" id="stgPrev">Previous</a>
+          <a href="#" id="stgNext">Next</a>
+          <span id="stgTime"></span>
+          <span id="stgIter"></span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="stgReload" disabled>Reload</button>
+    </div>
+  </div>
+
+  <p class="stg-help">
+    Durations are shown in milliseconds. On the raw 2009 page,
+    <code>.  1122</code> is 1.122&nbsp;ms (1122&nbsp;µs).
+    The overview flamegraph is only <em>component → activity type</em>.
+    Pick an activity type, then click a row to see that instance’s events.
+  </p>
+
+  {% if not has_traces %}
+  <div class="stg-empty">This job has no <code>2009-h-traces</code> files.</div>
+  {% endif %}
+
+  <div class="stg-status" id="stgStatus">Select a CVM to load traces.</div>
+
+  <div class="stg-stats" id="stgStats" hidden></div>
+  <div class="stg-hist" id="stgHist" hidden></div>
+
+  <div class="stg-filters" id="stgFilters" hidden>
+    <select id="stgCompFilter"><option value="">All components</option></select>
+    <select id="stgTypeFilter"><option value="">All activity types</option></select>
+    <input type="search" id="stgSearch" placeholder="Filter attributes">
+    <label class="stg-check">
+      Min <input type="number" id="stgMinMs" min="0" step="0.1" value="0"> ms
+    </label>
+    <label class="stg-check">
+      <input type="checkbox" id="stgHideBg" checked>
+      Hide Watch / Listen / Notify
+    </label>
+  </div>
+
+  <div class="stg-flame-card" id="stgFlameCard" hidden>
+    <div class="stg-flame-head">
+      <div>
+        <h3 id="stgFlameTitle">Overview</h3>
+        <div class="stg-crumb" id="stgCrumb"></div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="stgFlameBack" hidden>Back to overview</button>
+    </div>
+    <div class="stg-flame-tip" id="stgFlameTip">Hover a frame for details. Click to zoom or filter.</div>
+    <div class="stg-flame-scroll">
+      <svg id="stgFlame" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <div class="stg-split" id="stgSplit" hidden>
+    <div class="stg-table-card">
+      <h3>Activities <span id="stgTableCount"></span></h3>
+      <div class="stg-table-wrap">
+        <table class="stg-table">
+          <thead>
+            <tr>
+              <th data-sort="ms">ms</th>
+              <th data-sort="component">Component</th>
+              <th data-sort="name">Activity</th>
+              <th data-sort="begin">Begin</th>
+              <th data-sort="n_events">Events</th>
+              <th>Attributes</th>
+            </tr>
+          </thead>
+          <tbody id="stgTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stg-water-card">
+      <h3 id="stgWaterTitle">Waterfall</h3>
+      <p class="stg-water-empty" id="stgWaterEmpty">Select an activity to see its events in ms.</p>
+      <div id="stgWater"></div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('.static', filename='stargate_traces.js') }}?v=2"></script>
+{% endblock %}

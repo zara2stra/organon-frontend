@@ -1,0 +1,375 @@
+.stg-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+  color: var(--text);
+}
+
+.stg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stg-toolbar__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.stg-toolbar__title h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.stg-beta {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.stg-toolbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 280px;
+}
+
+.stg-slider-block {
+  flex: 1;
+  min-width: 240px;
+}
+
+.stg-slider-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.stg-scroll-menu {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.stg-help {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 980px;
+}
+
+.stg-help code {
+  font-size: 12px;
+  background: var(--bg-muted);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.stg-status,
+.stg-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stg-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.stg-stat {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.stg-stat__label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stg-stat__value {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stg-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 64px;
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.stg-hist__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stg-hist__bar {
+  width: 100%;
+  background: var(--primary-soft);
+  border-radius: 3px 3px 0 0;
+}
+
+.stg-hist__n {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stg-hist__label {
+  font-size: 10px;
+  color: var(--text-subtle);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.stg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.stg-filters select,
+.stg-filters input[type="search"],
+.stg-filters input[type="number"] {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.stg-filters input[type="search"] {
+  min-width: 240px;
+}
+
+.stg-filters input[type="number"] {
+  width: 72px;
+}
+
+.stg-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.stg-flame-card,
+.stg-table-card,
+.stg-water-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.stg-flame-head,
+.stg-table-card h3,
+.stg-water-card h3 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stg-flame-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.stg-crumb {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stg-crumb a {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.stg-flame-scroll {
+  overflow-x: auto;
+}
+
+#stgFlame {
+  width: 100%;
+  min-height: 72px;
+  display: block;
+}
+
+#stgFlame rect {
+  stroke: var(--bg-elevated);
+  stroke-width: 0.6;
+}
+
+#stgFlame .is-dim {
+  opacity: 0.35;
+}
+
+#stgFlame .is-hot {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.stg-flame-tip {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stg-filters select {
+  max-width: 260px;
+}
+
+.stg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .stg-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stg-table-wrap {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.stg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.stg-table th,
+.stg-table td {
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.stg-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-elevated);
+  color: var(--text-subtle);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stg-table tbody tr {
+  cursor: pointer;
+}
+
+.stg-table tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.stg-table tbody tr.is-active {
+  background: var(--primary-soft);
+}
+
+.stg-table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stg-table .attrs {
+  color: var(--text-subtle);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stg-water-empty {
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin: 0;
+}
+
+.stg-water-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 42%) 1fr 64px;
+  gap: 8px;
+  align-items: center;
+  margin: 3px 0;
+  font-size: 12px;
+}
+
+.stg-water-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stg-water-track {
+  background: var(--bg-muted);
+  height: 10px;
+  border-radius: 2px;
+  position: relative;
+}
+
+.stg-water-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  min-width: 2px;
+}
+
+.stg-water-ms {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.stg-water-row.is-hot {
+  background: var(--primary-soft);
+  border-radius: 4px;
+}

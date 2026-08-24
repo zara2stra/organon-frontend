@@ -55,6 +55,10 @@ function menuOptionEvent(MenuOption) {
 	    createTab(tabPrefix,tabPrefix,"job/dashboard?name=" + tabPrefix + "&job=" + jobId.value);
 	} else if ($(this).hasClass("isFileBrowser")) {
 	    createTab(tabPrefix,tabPrefix,"job/filebrowser" + "?job=" + jobId.value);
+	} else if ($(this).hasClass("isStargateTraces")) {
+	    createTab(tabPrefix, "Stargate traces", "job/stargate_traces?job=" + jobId.value);
+	} else if ($(this).hasClass("isDrStats")) {
+	    createTab(tabPrefix, "DR stats", "job/dr_stats?job=" + jobId.value);
 	} else {
 	    createTab(tabPrefix,tabPrefix,"job/" + tabPrefix + "?job=" + jobId.value);
 	}

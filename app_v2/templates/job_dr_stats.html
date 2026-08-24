@@ -1,0 +1,111 @@
+{% extends 'template_blank.html' %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='dr_stats.css') }}?v=3">
+<div class="dr-wrap" id="drRoot" data-job="{{ job['_id'] }}">
+  <div class="dr-toolbar">
+    <div class="dr-toolbar__title">
+      <h2>DR stats</h2>
+      <span class="dr-beta">beta</span>
+    </div>
+    <div class="dr-toolbar__meta" id="drMetaLine"></div>
+  </div>
+
+  <p class="dr-help">
+    Parsed from Cerebro page <code>2020</code> (and <code>2020-entity-centric</code> when present).
+    The chart is Remote Bandwidth from each master dump in this bundle, not live traffic.
+    Rx is drawn only when Cerebro filled that cell. Raw pages stay in File browser.
+  </p>
+
+  {% if not has_dr %}
+  <div class="dr-empty">This job has no Cerebro <code>2020</code> or entity-centric files.</div>
+  {% endif %}
+
+  <div class="dr-status" id="drStatus">Loading DR objects…</div>
+  <div class="dr-stats" id="drStats" hidden></div>
+  <div class="dr-chart-card" id="drChartCard" hidden>
+    <h3 id="drChartTitle">Replication Tx / Rx</h3>
+    <div class="dr-chart-tip" id="drChartTip">Hover a point for the exact sample.</div>
+    <svg id="drChart" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <div class="dr-grid" id="drMain" hidden>
+    <div class="dr-card">
+      <h3>Remote sites</h3>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead>
+            <tr>
+              <th>Remote</th>
+              <th>Peer</th>
+              <th>IPs</th>
+              <th>Encryption</th>
+            </tr>
+          </thead>
+          <tbody id="drRemoteBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dr-card" id="drWorkCard">
+      <h3>In flight / work assigned</h3>
+      <div id="drWork"></div>
+    </div>
+  </div>
+
+  <div class="dr-card" id="drPdCard" hidden>
+    <div class="dr-card-head">
+      <h3>Protection domains <span id="drPdCount"></span></h3>
+      <div class="dr-filters">
+        <input type="search" id="drPdSearch" placeholder="Filter PD name or mode">
+        <label class="dr-check"><input type="checkbox" id="drHideLeftover" checked> Hide leftover pd_*</label>
+        <label class="dr-check"><input type="checkbox" id="drOnlyFlight"> In flight only</label>
+      </div>
+    </div>
+    <div class="dr-table-wrap dr-table-wrap--tall">
+      <table class="dr-table">
+        <thead>
+          <tr>
+            <th>PD</th>
+            <th>Active</th>
+            <th class="num">CGs</th>
+            <th class="num">VMs</th>
+            <th class="num">Snaps</th>
+            <th class="num">Remotes</th>
+            <th>Mode</th>
+            <th class="num">Ops</th>
+          </tr>
+        </thead>
+        <tbody id="drPdBody"></tbody>
+      </table>
+    </div>
+    <p class="dr-footnote" id="drPdFoot"></p>
+  </div>
+
+  <div class="dr-card" id="drEcCard" hidden>
+    <div class="dr-card-head">
+      <h3>Entity-centric VMs <span id="drEcCount"></span></h3>
+      <input type="search" id="drEcSearch" placeholder="Filter VM">
+    </div>
+    <p class="dr-help" id="drEcHelp"></p>
+    <div class="dr-split">
+      <div class="dr-table-wrap dr-table-wrap--tall">
+        <table class="dr-table">
+          <thead>
+            <tr>
+              <th>VM</th>
+              <th>Current PD</th>
+              <th>Active</th>
+              <th class="num">Snaps</th>
+            </tr>
+          </thead>
+          <tbody id="drEcBody"></tbody>
+        </table>
+      </div>
+      <div id="drVmDetail">
+        <p class="dr-help">Click a VM that has a collected <code>2020-ec-*</code> page for schedule and replicate history.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('.static', filename='dr_stats.js') }}?v=3"></script>
+{% endblock %}

@@ -56,6 +56,8 @@ def disabled_menus(job_id):
         "logs": "disabled",
         "initiator": "disabled",
         "objects": "disabled",
+        "stargate_traces": "disabled",
+        "dr_stats": "disabled",
     }
 
     if job["current_status"] == "archived":
@@ -79,6 +81,13 @@ def disabled_menus(job_id):
             disabled["grafana"] = ""
         if "ParserObjectsUpload" in status and status["ParserObjectsUpload"]["success_counter"] > 0:
             disabled["objects"] = ""
+
+    if "2009-h-traces" in (job.get("objects_filetypes") or []):
+        disabled["stargate_traces"] = ""
+
+    fts = job.get("objects_filetypes") or []
+    if "2020" in fts or "2020-entity-centric" in fts or any(str(t).startswith("2020-ec-") for t in fts):
+        disabled["dr_stats"] = ""
 
     return disabled
 
@@ -596,4 +605,45 @@ def filebrowser():
         cvms=cvms,
         disabled=disabled_menus(job_id),
         file_types=file_types,
+    )
+
+
+
+@job_route.route("/job/stargate_traces")
+def stargate_traces():
+    job_id = request.args.get("job")
+    job = couchdb.get_data(job_id)
+    if not job:
+        return render_template("error.html", error="That job doesn't exist", extra=job_id), 400
+
+    cvms = []
+    zeus = couchdb.get_data(job_id + "/zeus.json")
+    if zeus and isinstance(zeus, dict) and zeus.get("node_list"):
+        cvms = sorted(node["service_vm_external_ip"] for node in zeus["node_list"])
+
+    has_traces = "2009-h-traces" in (job.get("objects_filetypes") or [])
+    return render_template(
+        "job_stargate_traces.html",
+        job=job,
+        cvms=cvms,
+        has_traces=has_traces,
+        disabled=disabled_menus(job_id),
+    )
+
+
+
+@job_route.route("/job/dr_stats")
+def dr_stats():
+    job_id = request.args.get("job")
+    job = couchdb.get_data(job_id)
+    if not job:
+        return render_template("error.html", error="That job doesn't exist", extra=job_id), 400
+
+    fts = job.get("objects_filetypes") or []
+    has_dr = "2020" in fts or "2020-entity-centric" in fts or any(str(t).startswith("2020-ec-") for t in fts)
+    return render_template(
+        "job_dr_stats.html",
+        job=job,
+        has_dr=has_dr,
+        disabled=disabled_menus(job_id),
     )
